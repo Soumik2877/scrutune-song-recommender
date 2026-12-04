@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScruTune — Calibrated, Explainable &amp; Mood-Aware Music AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <!-- Ambient Background Glows -->
+  <div class="bg-orb bg-orb-indigo" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-cyan" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#brandGrad)" fill-opacity="0.18" stroke="url(#brandGrad)" stroke-width="1.5"/>
+            <rect x="9" y="15" width="3" height="10" rx="1.5" fill="#22d3ee"/>
+            <rect x="14.5" y="10" width="3" height="16" rx="1.5" fill="#6366f1"/>
+            <rect x="20" y="13" width="3" height="13" rx="1.5" fill="#a855f7"/>
+            <rect x="25.5" y="17" width="3" height="7" rx="1.5" fill="#10b981"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#22d3ee"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">ScruTune</span>
+          <span class="brand-subtitle">Calibrated &bull; Explainable &bull; Mood-Aware AI</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Primary views">
+        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="discover" id="tab-discover">
+          <span class="tab-dot"></span>
+          Discover Feed
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="benchmarks" id="tab-benchmarks">
+          Evaluation Benchmarks
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="profile" id="tab-profile">
+          Listening History &amp; Profile
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="stats-pill" id="catalog-stats-pill" title="Live Catalog Statistics">
+          <span class="pulse-dot"></span>
+          <span id="catalog-stats-text">Loading catalog...</span>
+        </div>
+
+        <div class="user-switcher">
+          <label for="user-select" class="sr-only">Active User Persona</label>
+          <select id="user-select" class="user-select" aria-label="Active user persona">
+            <option value="">Loading users...</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-sm" id="open-new-user-btn">
+          + New Profile
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="app-shell">
+    <!-- ==================== VIEW 1: DISCOVER FEED ==================== -->
+    <section id="view-discover" class="view-panel active" role="tabpanel" aria-labelledby="tab-discover">
+      <div class="discover-layout">
+        <!-- Left Sticky Control Studio -->
+        <aside class="control-studio" aria-label="Recommendation Control Studio">
+          <!-- 1. Preferences Pill Selector -->
+          <div class="card studio-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Taste Preferences</h2>
+                <p class="card-subtitle">Explicit onboarding &amp; calibration targets</p>
+              </div>
+              <button type="button" class="btn btn-indigo btn-xs" id="apply-prefs-btn">
+                Apply Preferences
+              </button>
+            </div>
+
+            <div class="pref-group">
+              <div class="pref-label-row">
+                <span class="pref-label">Languages</span>
+                <span class="pref-count mono" id="pref-lang-count">0 selected</span>
+              </div>
+              <div class="chip-cloud" id="pref-languages" role="group" aria-label="Preferred languages"></div>
+            </div>
+
+            <div class="pref-group">
+              <div class="pref-label-row">
+                <span class="pref-label">Genres</span>
+                <span class="pref-count mono" id="pref-genre-count">0 selected</span>
+              </div>
+              <div class="chip-cloud" id="pref-genres" role="group" aria-label="Preferred genres"></div>
+            </div>
+          </div>
+
+          <!-- 2. 2D Mood Steering Pad -->
+          <div class="card studio-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">2D Mood Steering</h2>
+                <p class="card-subtitle">Russell&rsquo;s Valence &times; Energy Circumplex</p>
+              </div>
+              <span class="badge badge-cyan mono" id="mood-coords-badge">Any Mood</span>
+            </div>
+
+            <div class="mood-pad-wrapper">
+              <span class="axis-tag axis-top">Energetic (1.0)</span>
+              <span class="axis-tag axis-bottom">Calm (0.0)</span>
+              <span class="axis-tag axis-left">Negative</span>
+              <span class="axis-tag axis-right">Positive</span>
+              <canvas id="mood-pad" width="280" height="280" aria-label="Interactive 2D Valence Energy Mood Pad" tabindex="0"></canvas>
+            </div>
+
+            <div class="mood-presets" id="mood-presets" role="group" aria-label="Mood presets">
+              <button type="button" class="preset-chip active" data-preset="any">Any Mood</button>
+              <button type="button" class="preset-chip" data-preset="energetic">Energetic</button>
+              <button type="button" class="preset-chip" data-preset="happy">Happy</button>
+              <button type="button" class="preset-chip" data-preset="calm">Calm / Chill</button>
+              <button type="button" class="preset-chip" data-preset="melancholic">Melancholic</button>
+              <button type="button" class="preset-chip" data-preset="focus">Focus</button>
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-header">
+                <label for="mood-weight-slider">Mood Influence</label>
+                <span class="mono slider-val" id="mood-weight-value">0.30</span>
+              </div>
+              <input type="range" id="mood-weight-slider" min="0" max="1" step="0.05" value="0.30">
+            </div>
+          </div>
+
+          <!-- 3. Anti-Bubble & Fairness Controls -->
+          <div class="card studio-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Anti-Bubble &amp; Fairness</h2>
+                <p class="card-subtitle">Stage-2 multi-objective re-ranker</p>
+              </div>
+            </div>
+
+            <!-- MMR Slider -->
+            <div class="control-block">
+              <div class="toggle-row">
+                <label for="enable-mmr-toggle" class="toggle-label">
+                  <span>Explore vs. Comfort (&lambda;<sub>MMR</sub>)</span>
+                </label>
+                <label class="switch">
+                  <input type="checkbox" id="enable-mmr-toggle" checked>
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div class="slider-control">
+                <div class="slider-header">
+                  <span class="slider-hint">Max Discovery (0.0) &harr; Comfort (1.0)</span>
+                  <span class="mono slider-val" id="lambda-mmr-value">0.65</span>
+                </div>
+                <input type="range" id="lambda-mmr-slider" min="0" max="1" step="0.05" value="0.65">
+              </div>
+            </div>
+
+            <!-- KL Calibration Toggle & Slider -->
+            <div class="control-block">
+              <div class="toggle-row">
+                <label for="enable-calibration-toggle" class="toggle-label">
+                  <span>KL-Divergence Calibration</span>
+                </label>
+                <label class="switch">
+                  <input type="checkbox" id="enable-calibration-toggle" checked>
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div class="slider-control">
+                <div class="slider-header">
+                  <span class="slider-hint">Preserves language &amp; genre proportions</span>
+                  <span class="mono slider-val" id="calibration-weight-value">0.35</span>
+                </div>
+                <input type="range" id="calibration-weight-slider" min="0" max="1" step="0.05" value="0.35">
+              </div>
+            </div>
+
+            <!-- Long-Tail Debiasing -->
+            <div class="control-block">
+              <div class="slider-control">
+                <div class="slider-header">
+                  <label for="popularity-penalty-slider">Long-Tail Debiasing</label>
+                  <span class="mono slider-val" id="popularity-penalty-value">0.25</span>
+                </div>
+                <input type="range" id="popularity-penalty-slider" min="0" max="1" step="0.05" value="0.25">
+                <span class="slider-hint">Boosts niche &amp; indie artists over mainstream hits</span>
+              </div>
+            </div>
+
+            <!-- Anchor Song Selector -->
+            <div class="control-block">
+              <div class="pref-label-row">
+                <span class="pref-label">Anchor Track (&ldquo;More Like This&rdquo;)</span>
+              </div>
+              <div id="anchor-song-box" class="anchor-box empty">
+                <span class="anchor-placeholder">None selected &mdash; click &ldquo;More Like This&rdquo; on any track</span>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-full" id="refresh-recs-btn">
+              Refresh Recommendations
+            </button>
+          </div>
+        </aside>
+
+        <!-- Right Column: Metrics, Chart, Search & Feed -->
+        <div class="main-feed">
+          <!-- Live Metrics Strip -->
+          <div class="metrics-strip" aria-label="Live playlist evaluation metrics">
+            <div class="metric-card">
+              <span class="metric-label">Intra-List Diversity (ILD)</span>
+              <span class="metric-value mono" id="metric-ild">--</span>
+              <span class="metric-foot">Pairwise embedding spread</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Long-Tail Share</span>
+              <span class="metric-value mono accent-emerald" id="metric-longtail">--</span>
+              <span class="metric-foot">Indie &amp; niche track ratio</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">KL Calibration Error</span>
+              <span class="metric-value mono accent-cyan" id="metric-kl">--</span>
+              <span class="metric-foot">Lower is closer to true taste</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Hybrid Collab Weight (&alpha;)</span>
+              <span class="metric-value mono accent-indigo" id="metric-alpha">--</span>
+              <span class="metric-foot">Adaptive CF vs. content blend</span>
+            </div>
+          </div>
+
+          <!-- Taste Calibration Chart -->
+          <div class="card calibration-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Taste Calibration Portfolio</h2>
+                <p class="card-subtitle">Your target profile distribution vs. recommended playlist mix</p>
+              </div>
+              <div class="segmented-control" id="calibration-dim-switch" role="group" aria-label="Calibration dimension">
+                <button type="button" class="seg-btn active" data-dim="genres">Genres</button>
+                <button type="button" class="seg-btn" data-dim="languages">Languages</button>
+              </div>
+            </div>
+            <div class="chart-wrap calibration-chart-wrap">
+              <canvas id="calibration-chart"></canvas>
+              <div id="calibration-empty-note" class="chart-empty hidden">
+                Apply preferences or interact with tracks to visualize taste calibration.
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Catalog Search Bar -->
+          <div class="card search-card">
+            <div class="search-bar-row">
+              <div class="search-input-wrap">
+                <svg class="search-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"/>
+                </svg>
+                <input type="search" id="song-search-input" class="search-input" placeholder="Search catalog by title, artist, mood, or genre..." autocomplete="off">
+              </div>
+              <select id="search-lang-filter" class="filter-select" aria-label="Filter search by language">
+                <option value="">All Languages</option>
+              </select>
+              <select id="search-genre-filter" class="filter-select" aria-label="Filter search by genre">
+                <option value="">All Genres</option>
+              </select>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="clear-search-btn">Clear</button>
+            </div>
+
+            <div id="search-results-panel" class="search-results-panel hidden" aria-live="polite">
+              <div class="search-results-header">
+                <span id="search-results-title" class="search-results-title">Catalog Matches</span>
+                <span id="search-results-count" class="mono muted-text"></span>
+              </div>
+              <div id="search-results-list" class="search-results-list"></div>
+            </div>
+          </div>
+
+          <!-- Recommendations Feed -->
+          <div class="recommendations-section">
+            <div class="feed-header">
+              <div>
+                <h2 class="feed-title">Scrutable Recommendations</h2>
+                <p class="feed-subtitle" id="feed-context-subtitle">Ranked for your active profile and controls</p>
+              </div>
+              <div id="feed-loading-indicator" class="loading-pill hidden" role="status">
+                <span class="spinner"></span>
+                <span>Re-ranking...</span>
+              </div>
+            </div>
+
+            <div id="recommendations-list" class="recommendations-list" aria-live="polite">
+              <!-- Track cards dynamically rendered here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: EVALUATION BENCHMARKS ==================== -->
+    <section id="view-benchmarks" class="view-panel" role="tabpanel" aria-labelledby="tab-benchmarks">
+      <div class="card section-hero-card">
+        <div>
+          <h1 class="section-heading">Offline Evaluation &amp; Ablation Benchmarks</h1>
+          <p class="section-subheading">
+            Empirical comparison across accuracy (Precision@10, NDCG@10) and beyond-accuracy fairness metrics (Intra-List Diversity, Long-Tail Share, KL Calibration Error).
+          </p>
+        </div>
+        <div class="hero-actions">
+          <div id="bench-summary-pills" class="bench-pills"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="reload-benchmarks-btn">Refresh Benchmarks</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h2 class="card-title">Model Ablation Summary</h2>
+          <span class="badge badge-emerald">Calibrated-MMR Highlighted</span>
+        </div>
+        <div class="table-responsive" id="benchmarks-table-wrap">
+          <p class="muted-text">Switch to this tab or click refresh to load benchmark results...</p>
+        </div>
+      </div>
+
+      <div class="benchmarks-charts-grid">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Accuracy &amp; Beyond-Accuracy Metrics</h2>
+              <p class="card-subtitle">Higher is better across Precision@10, NDCG@10, ILD &amp; Long-Tail Share</p>
+            </div>
+          </div>
+          <div class="chart-wrap bench-chart-wrap">
+            <canvas id="bench-metrics-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">KL Calibration Error</h2>
+              <p class="card-subtitle">Lower error indicates stronger fidelity to multi-taste listener proportions</p>
+            </div>
+          </div>
+          <div class="chart-wrap bench-chart-wrap">
+            <canvas id="bench-kl-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="bench-figure-card">
+        <div class="card-header-row">
+          <div>
+            <h2 class="card-title">Generated Evaluation Report Figure</h2>
+            <p class="card-subtitle">Rendered Matplotlib/Seaborn artifact from backend evaluation pipeline</p>
+          </div>
+        </div>
+        <div class="bench-figure-wrap" id="bench-figure-wrap">
+          <img id="bench-report-img" src="/static/img/benchmark_comparison.png" alt="ScruTune Benchmark Comparison Chart" loading="lazy">
+          <p id="bench-figure-fallback" class="muted-text hidden">
+            Static report figure (<code>static/img/benchmark_comparison.png</code>) has not been generated yet. Interactive charts above display live data from <code>/api/benchmarks</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LISTENING HISTORY & PROFILE ==================== -->
+    <section id="view-profile" class="view-panel" role="tabpanel" aria-labelledby="tab-profile">
+      <div class="card section-hero-card" id="profile-header-card">
+        <div>
+          <span class="badge badge-indigo">Active Listener Profile</span>
+          <h1 class="section-heading" id="profile-display-name">Loading profile...</h1>
+          <div class="profile-meta-chips" id="profile-meta-chips"></div>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-danger btn-sm" id="reset-profile-btn">
+            Reset My Profile
+          </button>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <div class="card">
+          <div class="card-header-row">
+            <h2 class="card-title">Liked Songs</h2>
+            <span class="badge badge-emerald mono" id="liked-count">0</span>
+          </div>
+          <div id="profile-liked-list" class="profile-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2 class="card-title">Disliked Songs</h2>
+            <span class="badge badge-rose mono" id="disliked-count">0</span>
+          </div>
+          <div id="profile-disliked-list" class="profile-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2 class="card-title">Muted Artists</h2>
+            <span class="badge badge-amber mono" id="muted-count">0</span>
+          </div>
+          <div id="profile-muted-list" class="profile-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2 class="card-title">Recent Listening &amp; Interaction Timeline</h2>
+            <p class="card-subtitle">All plays, likes, dislikes, and artist filters persisted in SQLite</p>
+          </div>
+          <span class="badge badge-cyan mono" id="history-count">0 events</span>
+        </div>
+        <div id="profile-history-list" class="history-timeline"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== NEW PROFILE MODAL ==================== -->
+  <div id="new-user-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title" class="card-title">Create Listener Profile</h2>
+          <p class="card-subtitle">Cold-start onboarding preferences calibrate initial recommendations</p>
+        </div>
+        <button type="button" class="icon-btn" id="close-new-user-modal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="new-user-form" class="modal-form">
+        <div class="form-field">
+          <label for="new-user-name">Display Name</label>
+          <input type="text" id="new-user-name" required maxlength="60" placeholder="e.g., Aarav (Indie &amp; Lo-Fi)">
+        </div>
+
+        <div class="form-field">
+          <span class="field-label">Preferred Languages</span>
+          <div id="modal-languages" class="chip-cloud"></div>
+        </div>
+
+        <div class="form-field">
+          <span class="field-label">Preferred Genres</span>
+          <div id="modal-genres" class="chip-cloud"></div>
+        </div>
+
+        <div class="form-field">
+          <label for="new-user-artists">Favorite Artists (optional, comma-separated)</label>
+          <input type="text" id="new-user-artists" placeholder="e.g., Arijit Singh, Prateek Kuhad, Tame Impala">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancel-new-user-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submit-new-user-btn">Create Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM MINI NOW-PLAYING BAR ==================== -->
+  <aside id="mini-player" class="mini-player hidden" aria-label="Now playing preview bar">
+    <div class="mini-player-inner">
+      <div class="mini-track-info">
+        <div class="eq-bars" id="mini-eq-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="mini-meta">
+          <div class="mini-title" id="mini-title">No track playing</div>
+          <div class="mini-artist" id="mini-artist">Select Play on any track</div>
+        </div>
+      </div>
+
+      <div class="mini-controls-center">
+        <div class="mini-buttons">
+          <button type="button" class="btn btn-primary btn-xs" id="mini-play-pause-btn">Pause</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="mini-audio-toggle-btn" title="Toggle Web Audio ambient synth preview">
+            Synth: On
+          </button>
+        </div>
+        <div class="mini-progress-row">
+          <span class="mono mini-time" id="mini-elapsed">0:00</span>
+          <div class="mini-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mini-progress-bar">
+            <div class="mini-progress-fill" id="mini-progress-fill"></div>
+          </div>
+          <span class="mono mini-time">0:30</span>
+        </div>
+      </div>
+
+      <div class="mini-actions-right">
+        <button type="button" class="btn btn-ghost btn-xs" id="mini-like-btn">Like</button>
+        <button type="button" class="btn btn-ghost btn-xs" id="mini-anchor-btn">More Like This</button>
+        <button type="button" class="icon-btn" id="mini-close-btn" aria-label="Close player">&times;</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

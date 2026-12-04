@@ -1,0 +1,250 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black
+}
+
+\onehalfspacing
+
+\begin{document}
+
+% ==================== TITLE PAGE ====================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+
+    {\Large \textbf{CALIBRATED, EXPLAINABLE AND MOOD-AWARE PERSONALISED SONG RECOMMENDATION SYSTEM USING ARTIFICIAL INTELLIGENCE AND MACHINE LEARNING}\par}
+    \vspace{1.2cm}
+
+    {\large \textbf{PROJECT SYNOPSIS}\par}
+    \vspace{1.2cm}
+
+    {\normalsize
+        BACHELOR OF TECHNOLOGY\\[0.3em]
+        Computer Science and Engineering\\[0.3em]
+        Batch : 2023 -- 2027
+    \par}
+    \vspace{1.2cm}
+
+    {\normalsize \textbf{SUBMITTED BY}\par}
+    \vspace{0.5cm}
+
+    \begin{tabular}{l c l c c}
+        \underline{Full Name} & -- & \underline{University Roll} & -- & \underline{Class Roll} \\[0.4em]
+        Urmi Bandyopadhyay & -- & 10500123059 & -- & 10 \\[0.2em]
+        Pubali Atta & -- & 10500123030 & -- & 07 \\[0.2em]
+        Priyanka Mandal & -- & 10500123028 & -- & 49 \\[0.2em]
+        Anurag Bhakat & -- & 10500123004 & -- & 42 \\
+    \end{tabular}
+
+    \vspace{1.5cm}
+    {\normalsize
+        Under the guidance of\\[0.4em]
+        \textbf{Prof. Asim Kumar Mahadani}
+    \par}
+
+    \vfill
+    % Uncomment the line below and place your institute logo file (e.g., buie_logo.png) in the same folder:
+    % \includegraphics[width=3.2cm]{buie_logo.png}\\[0.6cm]
+
+    {\large \textbf{BANKURA UNNAYANI INSTITUTE OF ENGINEERING}\par}
+    \vspace{0.5cm}
+\end{titlepage}
+
+% ==================== TABLE OF CONTENTS ====================
+\newpage
+\tableofcontents
+\newpage
+
+% ==================== 1. INTRODUCTION ====================
+\section{Introduction}
+
+The rapid expansion of digital streaming platforms has made tens of millions of songs instantly accessible across diverse languages, genres, and cultures. While this abundance increases listener choice, navigating vast catalogues creates severe information overload. Traditional search interfaces and popularity-driven charts fail to capture the evolving, multi-faceted musical preferences of an individual listener.
+
+A Personalised Song Recommendation System addresses this challenge using Artificial Intelligence (AI) and Machine Learning (ML) to model both track characteristics and user behaviour. However, conventional single-stage content-based or collaborative filtering engines often suffer from three critical limitations:
+\begin{enumerate}[label=\alph*)]
+    \item \textbf{Filter Bubbles and Echo Chambers:} Pure similarity matching repeatedly serves near-identical tracks from the same artist or micro-genre, suppressing novelty and causing listener fatigue.
+    \item \textbf{Popularity and Crowding-Out Bias:} Mainstream hits receive disproportionate exposure while niche, independent, and secondary regional language preferences of a multi-taste listener are crowded out.
+    \item \textbf{Black-Box Opacity and Lack of User Agency:} Listeners are rarely informed \textit{why} a song was recommended and have no interactive controls to steer mood or balance familiarity against discovery.
+\end{enumerate}
+
+This project proposes a \textbf{Calibrated, Explainable, and Mood-Aware Personalised Song Recommendation System}. Moving beyond naive similarity matching, the system implements a \textbf{two-stage architecture}: (1) a memory-efficient hybrid retrieval engine combining normalized acoustic features, metadata embeddings, and interaction history; and (2) a multi-objective re-ranking layer integrating \textbf{Kullback--Leibler (KL) divergence calibration}, \textbf{Maximal Marginal Relevance (MMR)} for user-controlled diversity, \textbf{Valence--Energy mood steering}, and \textbf{scrutable feature-attribution explanations}.
+
+% ==================== 2. LITERATURE REVIEW ====================
+\section{Literature Review}
+
+Music recommendation has evolved from basic metadata matching to hybrid, context-aware, and fairness-driven paradigms.
+
+Uitdenbogerd and van Schyndel \cite{ref1} investigated the factors governing music recommender success, demonstrating that automatically extracted musical attributes such as tempo, rhythm, and pitch strongly correlate with listener preference. Li et al.\ \cite{ref2} incorporated audio signal features into a collaborative framework, confirming that acoustic descriptors improve track similarity modelling. Exploring affective computing, Kuo et al.\ \cite{ref3} analysed relationships between musical features and emotional states, establishing the basis for mood-aware recommendation.
+
+To overcome limitations of standalone models, Yoshii et al.\ \cite{ref4} introduced a probabilistic hybrid recommender combining user ratings with music content. Bertin-Mahieux et al.\ \cite{ref5} released the Million Song Dataset, catalyzing large-scale machine learning research in Music Information Retrieval (MIR). Hu and Ogihara \cite{ref6} proposed the NextOne Player, highlighting the importance of listening behaviour, track freshness, and user feedback during active sessions.
+
+More recent studies expose critical algorithmic shortcomings beyond raw prediction accuracy. Celma and Cano \cite{ref7} demonstrated that collaborative filtering suffers heavily from popularity bias, pushing listeners toward hits while neglecting long-tail artists. Extending this to user-side fairness, Kowald, Schedl, and Lex \cite{ref8} proved that popularity bias disproportionately degrades recommendation accuracy for non-mainstream listeners. To prevent a user's dominant genre from erasing their secondary tastes, Steck \cite{ref9} introduced \textit{Calibrated Recommendations}, using KL-divergence re-ranking to preserve proportional user interest distributions. Similarly, Carbonell and Goldstein \cite{ref10} formulated \textit{Maximal Marginal Relevance (MMR)} to balance relevance against redundancy in ranked lists.
+
+Surveys by Song et al.\ \cite{ref11}, Schedl et al.\ \cite{ref12}, and Deldjoo et al.\ \cite{ref13} identify diversity, cold-start handling, scalability, and user-centric evaluation as central open problems. Addressing transparency, Afchar et al.\ \cite{ref14} surveyed explainability in music recommenders, arguing that interpretable reasons and scrutable controls build listener trust---especially when introducing unfamiliar or niche tracks. Finally, foundational matrix factorization and hybrid modelling techniques \cite{ref15} continue to inform collaborative-content integration.
+
+% ==================== 3. MOTIVATION ====================
+\section{Motivation}
+
+Existing academic prototypes and open-source song recommenders typically compute static item-to-item cosine similarity over small datasets. Such systems exhibit four practical drawbacks:
+\begin{enumerate}
+    \item \textbf{Taste Collapse:} A listener who enjoys both regional/indie tracks and mainstream pop gradually receives homogenized mainstream playlists.
+    \item \textbf{Echo Chambers:} Without diversity re-ranking, consecutive recommendations sound nearly identical, causing listener fatigue.
+    \item \textbf{Lack of Mood and Exploration Control:} Listeners cannot shift the recommender dynamically between ``familiar comfort'' and ``adventurous discovery'', or steer tracks by emotional state.
+    \item \textbf{No Transparency:} Users are not told \textit{why} a track is recommended, nor can they inspect or override inaccurate model assumptions.
+\end{enumerate}
+
+The motivation of this project is to bridge the gap between theoretical MIR research and a practical, resource-efficient web application by solving filter bubbles, taste calibration, mood steering, and explainability within a unified pipeline.
+
+% ==================== 4. OBJECTIVES ====================
+\section{Objectives}
+
+The main objectives of the proposed project are:
+\begin{enumerate}
+    \item To curate and preprocess a multilingual song dataset containing metadata (\texttt{title}, \texttt{artist}, \texttt{genre}, \texttt{language}, \texttt{popularity}) and acoustic mood features (\texttt{valence}, \texttt{energy}, \texttt{danceability}, \texttt{tempo}, \texttt{acousticness}).
+    \item To construct a unified, memory-efficient vector representation using feature scaling and TF-IDF encoding, indexed via approximate/nearest-neighbour search (\texttt{FAISS} / \texttt{Scikit-learn}) suitable for standard 8 GB RAM systems.
+    \item To build a \textbf{dynamic user profile model} that evolves continuously from explicit onboarding preferences and implicit interactions (likes, dislikes, muted artists, and listening history persisted in \texttt{SQLite}), blended adaptively with collaborative signals.
+    \item To integrate \textbf{2D Mood Steering} based on Russell's Circumplex Model (\textbf{Valence vs.\ Energy}) so users can interactively filter or shift recommendations by emotional state.
+    \item To implement a \textbf{Calibration and Popularity-Debiasing Re-Ranker} using KL-divergence so recommended playlists preserve the user's true genre/language proportions and surface long-tail tracks.
+    \item To implement \textbf{Maximal Marginal Relevance (MMR)} controlled by an interactive \textbf{Exploration Slider ($\lambda$)} to mitigate filter bubbles.
+    \item To build a \textbf{Scrutable Explainability Module} that displays feature-level reasons for every suggested song and allows users to refine recommendations in real time.
+    \item To benchmark the proposed system against a baseline Cosine Similarity model using both accuracy (\texttt{Precision@K}, \texttt{NDCG@K}) and beyond-accuracy metrics (\texttt{Intra-List Diversity}, \texttt{Long-Tail Coverage}, and \texttt{Calibration Error}).
+\end{enumerate}
+
+% ==================== 5. METHODOLOGY / PLANNING OF WORK ====================
+\section{Methodology / Planning of Work}
+
+The proposed system follows a two-stage machine learning architecture designed to run efficiently within standard desktop memory limits:
+
+\subsection{Data Collection and Feature Engineering}
+A structured Spotify audio-features dataset is merged with regional/multilingual tracks so diverse languages and long-tail artists are represented. Duplicate records and missing entries are cleaned using \texttt{Pandas} and \texttt{NumPy}. Numerical acoustic attributes (\texttt{valence}, \texttt{energy}, \texttt{danceability}, \texttt{tempo}, \texttt{acousticness}, \texttt{loudness}) are standardized via \texttt{StandardScaler}, while categorical/textual metadata (\texttt{genre}, \texttt{artist}, \texttt{language}) are vectorized via \texttt{TfidfVectorizer} and concatenated into a unified song embedding $\mathbf{v}_i$.
+
+\subsection{Stage 1: Fast Candidate Retrieval and Hybrid Blending}
+Rather than precomputing an $O(N^2)$ similarity matrix, song vectors are indexed using \texttt{FAISS} / \texttt{Scikit-learn NearestNeighbors} to retrieve top-$K$ candidates in milliseconds. A dynamic user taste vector $\mathbf{u}$ is constructed from liked tracks, penalized disliked tracks, explicit preferences, and the active 2D Valence--Energy mood target $\mathbf{m}$. Content relevance is measured via cosine similarity:
+\begin{equation}
+    \text{Sim}(\mathbf{u}, \mathbf{v}_i) = \frac{\mathbf{u} \cdot \mathbf{v}_i}{\|\mathbf{u}\| \, \|\mathbf{v}_i\|}
+\end{equation}
+When multi-user interaction logs are available, collaborative filtering scores (Item-KNN / SVD) are blended using a cold-start adaptive weight $\alpha \in [0, 1]$:
+\begin{equation}
+    S_{\text{hybrid}}(u, i) = (1 - \alpha)\, S_{\text{content}}(u, i) + \alpha\, S_{\text{collab}}(u, i)
+\end{equation}
+
+\subsection{Stage 2: Calibration, Popularity Debiasing, and MMR Re-Ranking}
+From the top-$K$ candidate pool $R$, the final playlist $S$ of size $k$ is selected greedily to satisfy two objectives:
+\begin{itemize}
+    \item \textbf{KL-Divergence Calibration and Debiasing:} Aligns the recommended genre/language distribution $q(g \mid S)$ with the user's historical preference distribution $p(g \mid u)$ by minimizing $D_{\mathrm{KL}}(p \,\|\, q)$, while applying a popularity penalty to boost underrepresented long-tail artists.
+    \item \textbf{Maximal Marginal Relevance (MMR):} Controlled by a user-facing exploration slider $\lambda \in [0, 1]$:
+    \begin{equation}
+        \text{MMR}(i) = \lambda \cdot \text{Rel}(i, u) - (1 - \lambda) \max_{j \in S} \text{Sim}(\mathbf{v}_i, \mathbf{v}_j)
+    \end{equation}
+\end{itemize}
+
+\subsection{Explainable Web Interface and Evaluation}
+A \texttt{Flask} web application backed by \texttt{SQLite} provides onboarding preference selection, 2D mood controls, an \textit{Explore vs.\ Comfort} ($\lambda$) slider, and per-track explanation badges derived from dominant feature attributions (e.g., matching mood, acoustic similarity, or regional discovery), alongside one-click feedback buttons (\textit{Like}, \textit{Dislike}, \textit{Mute Artist}).
+
+\subsection{Planning of Work}
+The 12-week development schedule is organized across eight sequential milestones:
+
+\begin{table}[h!]
+\centering
+\caption{Project Development Phases and Milestones}
+\vspace{0.3em}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Phase} & \textbf{Timeline} & \textbf{Key Deliverables} \\
+\midrule
+Phase 1: Data \& EDA & Weeks 1--2 & Merged multilingual/audio dataset; EDA plots \\
+Phase 2: Feature Space \& Index & Weeks 3--4 & \texttt{StandardScaler} + \texttt{TF-IDF} + \texttt{FAISS} index \\
+Phase 3: Hybrid \& Mood Engine & Weeks 5--6 & Dynamic user vector, mood steering, CF blending \\
+Phase 4: Calibration, MMR \& XAI & Weeks 7--8 & KL calibration, MMR slider, explanation generator \\
+Phase 5: Web App \& Database & Weeks 9--10 & \texttt{Flask} UI, \texttt{SQLite} persistence, charts \\
+Phase 6: Benchmarking \& Report & Weeks 11--12 & Ablation tests (NDCG, ILD, $C_{\mathrm{KL}}$), final thesis \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================== 6. FACILITIES REQUIRED ====================
+\section{Facilities Required for Proposed Work}
+
+\begin{itemize}
+    \item \textbf{Hardware:} Standard personal computer or laptop with a modern multi-core processor, at least \textbf{8 GB RAM}, and standard storage. No dedicated GPU or specialized hardware is required.
+    \item \textbf{Software Environment:} Python 3.10+, Jupyter Notebook / Visual Studio Code, \texttt{Pandas}, \texttt{NumPy}, \texttt{Scikit-learn}, \texttt{SciPy}, \texttt{faiss-cpu}, \texttt{Matplotlib}, \texttt{Seaborn}, \texttt{Flask}, \texttt{SQLite}, and a modern web browser.
+    \item \textbf{Connectivity:} Internet connectivity for dataset acquisition, package installation, and technical documentation.
+\end{itemize}
+
+% ==================== 7. EXPECTED OUTCOMES ====================
+\section{Expected Outcomes}
+
+\begin{enumerate}
+    \item A functional, end-to-end web prototype capable of generating real-time personalised song recommendations within standard 8 GB RAM constraints.
+    \item Quantifiable mitigation of filter bubbles and popularity bias, demonstrated through higher \textbf{Intra-List Diversity}, increased \textbf{long-tail/regional artist exposure}, and lower \textbf{KL Calibration Error} compared to a baseline Cosine Similarity model.
+    \item Transparent, user-steerable recommendations where listeners understand \textit{why} each track is suggested and can interactively control mood and exploration levels.
+    \item A reproducible codebase and empirical benchmark suitable for B.Tech evaluation and potential research publication.
+\end{enumerate}
+
+% ==================== 8. REFERENCES ====================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{References}
+
+\bibitem{ref1}
+A. L. Uitdenbogerd and R. van Schyndel, ``A review of factors affecting music recommender success,'' \textit{Proceedings of the International Symposium on Music Information Retrieval (ISMIR)}, 2002.
+
+\bibitem{ref2}
+Q. Li, S. H. Myaeng, and B. M. Kim, ``A music recommender based on audio features,'' \textit{Proceedings of ACM SIGIR}, 2004. doi:10.1145/1008992.1009106.
+
+\bibitem{ref3}
+F. F. Kuo, M. F. Chiang, M. K. Shan, and S. Y. Lee, ``Emotion-based music recommendation by association discovery from film music,'' \textit{ACM Multimedia}, 2005. doi:10.1145/1101149.1101263.
+
+\bibitem{ref4}
+K. Yoshii, M. Goto, K. Komatani, T. Ogata, and H. G. Okuno, ``Hybrid collaborative and content-based music recommendation using probabilistic model with latent user preferences,'' \textit{ISMIR}, 2006.
+
+\bibitem{ref5}
+T. Bertin-Mahieux, D. P. W. Ellis, B. Whitman, and P. Lamere, ``The Million Song Dataset,'' \textit{ISMIR}, 2011.
+
+\bibitem{ref6}
+Y. Hu and M. Ogihara, ``NextOne Player: A music recommendation system based on user behavior,'' \textit{ISMIR}, 2011.
+
+\bibitem{ref7}
+\`{O}. Celma and P. Cano, ``From hits to niches? Or how popular artists can bias music recommendation and discovery,'' \textit{ACM KDD Workshop}, 2008. doi:10.1145/1722149.1722154.
+
+\bibitem{ref8}
+D. Kowald, M. Schedl, and E. Lex, ``The unfairness of popularity bias in music recommendation: A reproducibility study,'' \textit{European Conference on Information Retrieval (ECIR)}, 2020.
+
+\bibitem{ref9}
+H. Steck, ``Calibrated recommendations,'' \textit{Proceedings of the 12th ACM Conference on Recommender Systems (RecSys)}, 2018. doi:10.1145/3240323.3240372.
+
+\bibitem{ref10}
+J. Carbonell and J. Goldstein, ``The use of MMR, diversity-based reranking for reordering documents and producing summaries,'' \textit{Proceedings of ACM SIGIR}, 1998. doi:10.1145/290941.291025.
+
+\bibitem{ref11}
+Y. Song, S. Dixon, and M. Pearce, ``A survey of music recommendation systems and future perspectives,'' \textit{CMMR}, 2012.
+
+\bibitem{ref12}
+M. Schedl, H. Zamani, C.-W. Chen, Y. Deldjoo, and M. Elahi, ``Current challenges and visions in music recommender systems research,'' \textit{International Journal of Multimedia Information Retrieval (IJMIR)}, 2018. doi:10.1007/s13735-018-0154-2.
+
+\bibitem{ref13}
+Y. Deldjoo, M. Schedl, and P. Knees, ``Content-driven music recommendation: Evolution, state of the art, and challenges,'' \textit{Computer Science Review}, 2024. doi:10.1016/j.cosrev.2024.100618.
+
+\bibitem{ref14}
+D. Afchar, A. B. Melchiorre, M. Schedl, R. Hennequin, E. V. Epure, and M. Moussallam, ``Explainability in music recommender systems,'' \textit{AI Magazine}, vol. 43, no. 2, pp. 190--208, 2022.
+
+\bibitem{ref15}
+Y. Koren, R. Bell, and C. Volinsky, ``Matrix factorization techniques for recommender systems,'' \textit{IEEE Computer}, 2009. doi:10.1109/MC.2009.263.
+
+\end{thebibliography}
+
+\end{document}
